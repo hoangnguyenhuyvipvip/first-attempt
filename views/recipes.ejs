@@ -1,0 +1,103 @@
+<%- include('partials/header') %>
+
+<div class="section-header">
+  <h3>Sản phẩm & Công thức pha chế</h3>
+  <div>
+    <button class="btn btn-secondary" onclick="document.getElementById('addCatModal').style.display='flex'">+ Danh mục</button>
+    <button class="btn btn-primary" onclick="document.getElementById('addProdModal').style.display='flex'">+ Sản phẩm</button>
+  </div>
+</div>
+
+<div class="recipe-grid">
+  <% products.forEach(p => { %>
+  <div class="recipe-card">
+    <div class="recipe-header">
+      <div>
+        <h4><%= p.name %></h4>
+        <span class="badge badge-info"><%= p.category_name %></span>
+      </div>
+      <span class="recipe-price"><%= Number(p.price).toLocaleString('vi-VN') %> ₫</span>
+    </div>
+    <div class="recipe-body">
+      <% if (p.recipes.length > 0) { %>
+      <table class="recipe-table">
+        <tr><th>Nguyên liệu</th><th>Định lượng</th><th>Giá</th><th></th></tr>
+        <% p.recipes.forEach(r => { %>
+        <tr>
+          <td><%= r.ingredient_name %></td>
+          <td><%= r.quantity_needed %> <%= r.unit %></td>
+          <td><%= (r.quantity_needed * r.cost_per_unit).toLocaleString('vi-VN') %> ₫</td>
+          <td><button class="btn-icon" onclick="removeIngredient(<%= p.id %>, <%= r.ingredient_id %>)">✕</button></td>
+        </tr>
+        <% }) %>
+      </table>
+      <% } else { %>
+      <p class="text-muted">Chưa có công thức</p>
+      <% } %>
+      <div class="recipe-footer">
+        <span>Giá vốn: <strong class="text-red"><%= Number(p.cost).toLocaleString('vi-VN') %> ₫</strong></span>
+        <span>Lợi nhuận: <strong class="text-green"><%= Number(p.profit).toLocaleString('vi-VN') %> ₫</strong></span>
+      </div>
+      <div class="add-ingredient-row">
+        <select class="form-control form-control-sm" id="ing-select-<%= p.id %>">
+          <% ingredients.forEach(i => { %>
+          <option value="<%= i.id %>"><%= i.name %> (<%= i.unit %>)</option>
+          <% }) %>
+        </select>
+        <input type="number" class="form-control form-control-sm" id="ing-qty-<%= p.id %>" placeholder="SL" step="any" min="0.1" style="width:80px">
+        <button class="btn btn-sm btn-primary" onclick="addIngredient(<%= p.id %>)">+</button>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+</div>
+
+<!-- Modal thêm danh mục -->
+<div id="addCatModal" class="modal">
+  <div class="modal-content">
+    <h3>Thêm danh mục</h3>
+    <form method="POST" action="/recipes/category/add">
+      <div class="form-group"><label>Tên danh mục</label><input type="text" name="name" required class="form-control"></div>
+      <div class="form-group">
+        <label>Loại</label>
+        <select name="type" class="form-control">
+          <option value="do_uong">Đồ uống</option>
+          <option value="do_an">Đồ ăn</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'">Hủy</button>
+        <button type="submit" class="btn btn-primary">Thêm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal thêm sản phẩm -->
+<div id="addProdModal" class="modal">
+  <div class="modal-content">
+    <h3>Thêm sản phẩm</h3>
+    <form method="POST" action="/recipes/product/add">
+      <div class="form-group"><label>Tên sản phẩm</label><input type="text" name="name" required class="form-control"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Danh mục</label>
+          <select name="category_id" class="form-control">
+            <% categories.forEach(c => { %>
+            <option value="<%= c.id %>"><%= c.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group"><label>Giá bán (₫)</label><input type="number" name="price" required class="form-control" step="1000"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'">Hủy</button>
+        <button type="submit" class="btn btn-primary">Thêm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/recipes.js"></script>
+
+<%- include('partials/footer') %>

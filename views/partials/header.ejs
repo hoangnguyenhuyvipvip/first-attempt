@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Quản lý Quán Cà Phê</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h1 class="logo">☕ COFFEE</h1>
+        <span class="shop-name">Quản lý Quán</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-item <%= title === 'Tổng quan' ? 'active' : '' %>">
+          <span class="nav-icon">📊</span> Tổng quan
+        </a>
+        <a href="/orders" class="nav-item <%= title === 'Bán hàng' ? 'active' : '' %>">
+          <span class="nav-icon">🛒</span> Bán hàng
+        </a>
+        <% if (user && ['admin','manager'].includes(user.role)) { %>
+        <a href="/inventory" class="nav-item <%= title === 'Quản lý Kho' ? 'active' : '' %>">
+          <span class="nav-icon">📦</span> Quản lý Kho
+        </a>
+        <a href="/recipes" class="nav-item <%= title === 'Công thức' ? 'active' : '' %>">
+          <span class="nav-icon">📝</span> Công thức
+        </a>
+        <a href="/staff" class="nav-item <%= title === 'Nhân viên' ? 'active' : '' %>">
+          <span class="nav-icon">👥</span> Nhân viên
+        </a>
+        <a href="/reports" class="nav-item <%= title === 'Báo cáo' ? 'active' : '' %>">
+          <span class="nav-icon">📈</span> Báo cáo
+        </a>
+        <% } %>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <span class="user-name"><%= user ? user.full_name : '' %></span>
+          <span class="user-role"><%= user ? ({admin:'Quản trị',manager:'Quản lý',cashier:'Thu ngân',barista:'Barista'}[user.role] || user.role) : '' %></span>
+        </div>
+        <a href="/logout" class="logout-btn">Đăng xuất</a>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="top-bar">
+        <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <h2 class="page-title"><%= title %></h2>
+        <div class="top-bar-right">
+          <span class="current-date"><%= new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+        </div>
+      </header>
+      <div class="content">

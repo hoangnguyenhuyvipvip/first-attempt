@@ -1,0 +1,70 @@
+<%- include('partials/header') %>
+
+<div class="pos-container">
+  <div class="pos-left">
+    <div class="pos-order-header">
+      <select id="tableNumber" class="form-control">
+        <option value="">Không chọn bàn</option>
+        <% for(let i=1; i<=20; i++) { %>
+        <option value="<%= i %>">Bàn <%= i %></option>
+        <% } %>
+      </select>
+      <span class="order-count" id="orderCount">0 món</span>
+    </div>
+
+    <div class="pos-order-items" id="orderItems">
+      <p class="empty-order">Chưa có sản phẩm nào</p>
+    </div>
+
+    <div class="pos-order-footer">
+      <div class="order-total">
+        <span>Tổng tiền</span>
+        <span class="total-amount" id="totalAmount">0 ₫</span>
+      </div>
+      <div class="pos-actions">
+        <button class="btn btn-danger" onclick="clearOrder()">🗑️ Xóa</button>
+        <button class="btn btn-success btn-large" onclick="checkout()">💰 THANH TOÁN</button>
+      </div>
+    </div>
+
+    <% if (servingOrders.length > 0) { %>
+    <div class="serving-orders">
+      <h4>Đơn đang phục vụ (<%= servingOrders.length %>)</h4>
+      <% servingOrders.forEach(o => { %>
+      <div class="serving-order-item" data-id="<%= o.id %>">
+        <div>
+          <strong><%= o.order_number %></strong>
+          <% if (o.table_number) { %><span class="badge">Bàn <%= o.table_number %></span><% } %>
+        </div>
+        <div>
+          <span><%= Number(o.total).toLocaleString('vi-VN') %> ₫</span>
+          <button class="btn btn-sm btn-success" onclick="checkoutOrder(<%= o.id %>)">Thu tiền</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteOrder(<%= o.id %>)">Hủy</button>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="pos-right">
+    <div class="category-tabs">
+      <button class="cat-tab active" onclick="filterCategory(null, this)">Tất cả</button>
+      <% categories.forEach(c => { %>
+      <button class="cat-tab" onclick="filterCategory(<%= c.id %>, this)"><%= c.name %></button>
+      <% }) %>
+    </div>
+    <div class="product-grid" id="productGrid">
+      <% products.forEach(p => { %>
+      <div class="product-card" data-category="<%= p.category_id %>" onclick="addToOrder(<%= p.id %>, '<%= p.name.replace(/'/g, "\\'") %>', <%= p.price %>)">
+        <div class="product-price"><%= (p.price/1000) %>K</div>
+        <div class="product-name"><%= p.name %></div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<script src="/js/pos.js"></script>
+
+<%- include('partials/footer') %>

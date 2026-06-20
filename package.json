@@ -1,0 +1,27 @@
+{
+  "name": "coffee-shop-management",
+  "version": "1.0.0",
+  "description": "Website quản lý quán cà phê",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "init-db": "node database/init.js"
+  },
+  "keywords": [
+    "coffee",
+    "shop",
+    "management",
+    "pos"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.11.1",
+    "dotenv": "^17.4.2",
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0"
+  }
+}

@@ -1,0 +1,56 @@
+<%- include('partials/header') %>
+
+<div class="report-filters">
+  <div class="form-row">
+    <div class="form-group">
+      <label>Từ ngày</label>
+      <input type="date" id="fromDate" class="form-control">
+    </div>
+    <div class="form-group">
+      <label>Đến ngày</label>
+      <input type="date" id="toDate" class="form-control">
+    </div>
+    <div class="form-group">
+      <label>Nhóm theo</label>
+      <select id="period" class="form-control">
+        <option value="day">Ngày</option>
+        <option value="week">Tuần</option>
+        <option value="month">Tháng</option>
+      </select>
+    </div>
+    <div class="form-group" style="align-self:flex-end">
+      <button class="btn btn-primary" onclick="loadReport()">Xem báo cáo</button>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-grid" id="summaryCards">
+  <div class="stat-card">
+    <div class="stat-label">TỔNG DOANH THU</div>
+    <div class="stat-value text-blue" id="totalRevenue">0 ₫</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">TỔNG ĐƠN HÀNG</div>
+    <div class="stat-value text-green" id="totalOrders">0</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">TRUNG BÌNH / ĐƠN</div>
+    <div class="stat-value text-orange" id="avgOrder">0 ₫</div>
+  </div>
+</div>
+
+<div class="chart-container">
+  <h3>Biểu đồ doanh thu</h3>
+  <canvas id="revenueChart"></canvas>
+</div>
+
+<div class="chart-container" style="margin-top:24px">
+  <h3>Top 10 sản phẩm bán chạy</h3>
+  <canvas id="topProductsChart"></canvas>
+</div>
+
+<div id="topProductsTable" style="margin-top:16px"></div>
+
+<script src="/js/reports.js"></script>
+
+<%- include('partials/footer') %>

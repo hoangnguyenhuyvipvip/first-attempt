@@ -1,0 +1,98 @@
+<%- include('partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-icon">💰</span>
+      <span class="stat-label">DOANH THU</span>
+    </div>
+    <div class="stat-value text-blue"><%= Number(sales).toLocaleString('vi-VN') %> ₫</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-icon">📋</span>
+      <span class="stat-label">ĐƠN HÀNG</span>
+    </div>
+    <div class="stat-details">
+      <div class="stat-row">
+        <span>Đã thanh toán</span>
+        <span><%= orderStats.checked_out %> — <%= Number(checkedOutTotal).toLocaleString('vi-VN') %> ₫</span>
+      </div>
+      <div class="stat-row">
+        <span>Đang phục vụ</span>
+        <span class="text-orange"><%= orderStats.serving %> — <%= Number(servingTotal).toLocaleString('vi-VN') %> ₫</span>
+      </div>
+      <div class="stat-row">
+        <span>Đã hủy</span>
+        <span class="text-red"><%= orderStats.deleted %> — <%= Number(deletedTotal).toLocaleString('vi-VN') %> ₫</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-icon">📊</span>
+      <span class="stat-label">DOANH THU ƯỚC TÍNH</span>
+    </div>
+    <div class="stat-value text-green"><%= Number(estimatedSales).toLocaleString('vi-VN') %> ₫</div>
+    <div class="stat-details">
+      <div class="stat-row"><span>Đã thanh toán</span><span><%= Number(checkedOutTotal).toLocaleString('vi-VN') %> ₫</span></div>
+      <div class="stat-row"><span>Đang phục vụ</span><span><%= Number(servingTotal).toLocaleString('vi-VN') %> ₫</span></div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-header">
+      <span class="stat-icon">👥</span>
+      <span class="stat-label">KHÁCH HÀNG</span>
+    </div>
+    <div class="stat-value text-blue"><%= customerCount %></div>
+  </div>
+</div>
+
+<% if (lowStock.length > 0) { %>
+<div class="alert alert-warning">
+  <strong>⚠️ Cảnh báo kho:</strong> Có <%= lowStock.length %> nguyên liệu sắp hết
+  <ul>
+    <% lowStock.forEach(i => { %>
+    <li><%= i.name %>: còn <strong><%= i.quantity %></strong> <%= i.unit %> (tối thiểu: <%= i.min_quantity %>)</li>
+    <% }) %>
+  </ul>
+</div>
+<% } %>
+
+<div class="chart-container">
+  <h3>Doanh thu 30 ngày gần nhất</h3>
+  <canvas id="salesChart"></canvas>
+</div>
+
+<script>
+const salesData = <%- JSON.stringify(salesByDate) %>;
+if (salesData.length > 0) {
+  new Chart(document.getElementById('salesChart'), {
+    type: 'bar',
+    data: {
+      labels: salesData.map(d => {
+        const parts = d.date.split('-');
+        return parts[2] + '/' + parts[1];
+      }),
+      datasets: [{
+        label: 'Doanh thu (₫)',
+        data: salesData.map(d => d.total),
+        backgroundColor: '#7C3AED',
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => v.toLocaleString('vi-VN') + ' ₫' } }
+      }
+    }
+  });
+}
+</script>
+
+<%- include('partials/footer') %>

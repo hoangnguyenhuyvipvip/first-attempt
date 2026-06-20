@@ -1,0 +1,152 @@
+<%- include('partials/header') %>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('staff', this)">Nhân viên</button>
+  <button class="tab" onclick="switchTab('shifts', this)">Ca làm việc</button>
+</div>
+
+<div id="tab-staff" class="tab-content active">
+  <div class="section-header">
+    <h3>Danh sách Nhân viên</h3>
+    <% if (user.role === 'admin') { %>
+    <button class="btn btn-primary" onclick="document.getElementById('addStaffModal').style.display='flex'">+ Thêm nhân viên</button>
+    <% } %>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>Họ tên</th><th>Tài khoản</th><th>Vai trò</th><th>SĐT</th><th>Trạng thái</th><th>Hành động</th></tr>
+    </thead>
+    <tbody>
+      <% staff.forEach(s => { %>
+      <tr>
+        <td><strong><%= s.full_name %></strong></td>
+        <td><%= s.username %></td>
+        <td><span class="badge badge-info"><%= ({admin:'Quản trị',manager:'Quản lý',cashier:'Thu ngân',barista:'Barista'})[s.role] %></span></td>
+        <td><%= s.phone || '—' %></td>
+        <td><span class="badge <%= s.active ? 'badge-success' : 'badge-danger' %>"><%= s.active ? 'Hoạt động' : 'Khóa' %></span></td>
+        <td>
+          <% if (user.role === 'admin') { %>
+          <button class="btn btn-sm btn-secondary" onclick="editStaff(<%= s.id %>, '<%= s.full_name %>', '<%= s.role %>', '<%= s.phone || '' %>', <%= s.active %>)">Sửa</button>
+          <button class="btn btn-sm btn-warning" onclick="resetPassword(<%= s.id %>, '<%= s.full_name %>')">Đổi MK</button>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div id="tab-shifts" class="tab-content">
+  <div class="section-header">
+    <h3>Ca làm việc (7 ngày gần nhất)</h3>
+    <button class="btn btn-primary" onclick="document.getElementById('addShiftModal').style.display='flex'">+ Thêm ca</button>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr><th>Ngày</th><th>Nhân viên</th><th>Ca</th><th>Ghi chú</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% shifts.forEach(s => { %>
+      <tr>
+        <td><%= new Date(s.shift_date).toLocaleDateString('vi-VN') %></td>
+        <td><%= s.staff_name %></td>
+        <td><%= s.start_time %> — <%= s.end_time %></td>
+        <td><%= s.note || '' %></td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteShift(<%= s.id %>)">Xóa</button></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal thêm nhân viên -->
+<div id="addStaffModal" class="modal">
+  <div class="modal-content">
+    <h3>Thêm nhân viên mới</h3>
+    <form method="POST" action="/staff/add">
+      <div class="form-row">
+        <div class="form-group"><label>Họ tên</label><input type="text" name="full_name" required class="form-control"></div>
+        <div class="form-group"><label>Tài khoản</label><input type="text" name="username" required class="form-control"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Mật khẩu</label><input type="password" name="password" required class="form-control" minlength="6"></div>
+        <div class="form-group">
+          <label>Vai trò</label>
+          <select name="role" class="form-control">
+            <option value="cashier">Thu ngân</option>
+            <option value="barista">Barista</option>
+            <option value="manager">Quản lý</option>
+            <option value="admin">Quản trị</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>SĐT</label><input type="text" name="phone" class="form-control"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'">Hủy</button>
+        <button type="submit" class="btn btn-primary">Thêm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal sửa nhân viên -->
+<div id="editStaffModal" class="modal">
+  <div class="modal-content">
+    <h3>Sửa thông tin nhân viên</h3>
+    <form method="POST" id="editStaffForm">
+      <div class="form-group"><label>Họ tên</label><input type="text" name="full_name" id="esName" required class="form-control"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Vai trò</label>
+          <select name="role" id="esRole" class="form-control">
+            <option value="cashier">Thu ngân</option>
+            <option value="barista">Barista</option>
+            <option value="manager">Quản lý</option>
+            <option value="admin">Quản trị</option>
+          </select>
+        </div>
+        <div class="form-group"><label>SĐT</label><input type="text" name="phone" id="esPhone" class="form-control"></div>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="active" id="esActive" value="1"> Hoạt động</label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'">Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal thêm ca -->
+<div id="addShiftModal" class="modal">
+  <div class="modal-content">
+    <h3>Thêm ca làm việc</h3>
+    <form method="POST" action="/staff/shifts/add">
+      <div class="form-group">
+        <label>Nhân viên</label>
+        <select name="staff_id" class="form-control" required>
+          <% staff.filter(s => s.active).forEach(s => { %>
+          <option value="<%= s.id %>"><%= s.full_name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group"><label>Ngày</label><input type="date" name="shift_date" required class="form-control"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Bắt đầu</label><input type="time" name="start_time" required class="form-control" value="07:00"></div>
+        <div class="form-group"><label>Kết thúc</label><input type="time" name="end_time" required class="form-control" value="15:00"></div>
+      </div>
+      <div class="form-group"><label>Ghi chú</label><input type="text" name="note" class="form-control"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'">Hủy</button>
+        <button type="submit" class="btn btn-primary">Thêm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/staff.js"></script>
+
+<%- include('partials/footer') %>

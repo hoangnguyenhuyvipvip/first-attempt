@@ -1,0 +1,140 @@
+<%- include('partials/header') %>
+
+<div class="section-header">
+  <h3>Danh sách Nguyên liệu</h3>
+  <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='flex'">+ Thêm nguyên liệu</button>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Tên nguyên liệu</th>
+      <th>Đơn vị</th>
+      <th>Tồn kho</th>
+      <th>Mức tối thiểu</th>
+      <th>Giá/đơn vị</th>
+      <th>Trạng thái</th>
+      <th>Hành động</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% ingredients.forEach(ing => { %>
+    <tr class="<%= ing.quantity <= ing.min_quantity ? 'row-warning' : '' %>">
+      <td><strong><%= ing.name %></strong></td>
+      <td><%= ing.unit %></td>
+      <td><%= ing.quantity.toLocaleString('vi-VN') %></td>
+      <td><%= ing.min_quantity.toLocaleString('vi-VN') %></td>
+      <td><%= ing.cost_per_unit.toLocaleString('vi-VN') %> ₫</td>
+      <td>
+        <% if (ing.quantity <= ing.min_quantity) { %>
+          <span class="badge badge-danger">Sắp hết</span>
+        <% } else { %>
+          <span class="badge badge-success">Đủ</span>
+        <% } %>
+      </td>
+      <td>
+        <button class="btn btn-sm btn-primary" onclick="showImport(<%= ing.id %>, '<%= ing.name %>', '<%= ing.unit %>')">Nhập kho</button>
+        <button class="btn btn-sm btn-secondary" onclick="showEdit(<%= ing.id %>, '<%= ing.name %>', '<%= ing.unit %>', <%= ing.min_quantity %>, <%= ing.cost_per_unit %>)">Sửa</button>
+      </td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<button class="btn btn-secondary" onclick="showLogs()" style="margin-top:16px">📜 Xem lịch sử nhập/xuất kho</button>
+<div id="logsContainer" style="display:none; margin-top:16px">
+  <h4>Lịch sử nhập/xuất kho</h4>
+  <table class="data-table" id="logsTable">
+    <thead><tr><th>Thời gian</th><th>Nguyên liệu</th><th>Loại</th><th>Số lượng</th><th>Ghi chú</th><th>Nhân viên</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<!-- Modal thêm nguyên liệu -->
+<div id="addModal" class="modal">
+  <div class="modal-content">
+    <h3>Thêm nguyên liệu mới</h3>
+    <form method="POST" action="/inventory/add">
+      <div class="form-group">
+        <label>Tên</label>
+        <input type="text" name="name" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label>Đơn vị</label>
+        <input type="text" name="unit" required class="form-control" placeholder="gram, ml, quả, cái...">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Số lượng ban đầu</label>
+          <input type="number" name="quantity" value="0" class="form-control" step="any">
+        </div>
+        <div class="form-group">
+          <label>Mức tối thiểu</label>
+          <input type="number" name="min_quantity" value="0" class="form-control" step="any">
+        </div>
+        <div class="form-group">
+          <label>Giá/đơn vị (₫)</label>
+          <input type="number" name="cost_per_unit" value="0" class="form-control" step="any">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'">Hủy</button>
+        <button type="submit" class="btn btn-primary">Thêm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal nhập kho -->
+<div id="importModal" class="modal">
+  <div class="modal-content">
+    <h3>Nhập kho: <span id="importName"></span></h3>
+    <div class="form-group">
+      <label>Số lượng nhập (<span id="importUnit"></span>)</label>
+      <input type="number" id="importQty" class="form-control" step="any" min="1">
+    </div>
+    <div class="form-group">
+      <label>Ghi chú</label>
+      <input type="text" id="importNote" class="form-control" placeholder="VD: Nhập hàng ngày 20/06">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'">Hủy</button>
+      <button class="btn btn-primary" onclick="doImport()">Nhập kho</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal sửa -->
+<div id="editModal" class="modal">
+  <div class="modal-content">
+    <h3>Sửa nguyên liệu</h3>
+    <form method="POST" id="editForm">
+      <div class="form-group">
+        <label>Tên</label>
+        <input type="text" name="name" id="editName" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label>Đơn vị</label>
+        <input type="text" name="unit" id="editUnit" required class="form-control">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Mức tối thiểu</label>
+          <input type="number" name="min_quantity" id="editMin" class="form-control" step="any">
+        </div>
+        <div class="form-group">
+          <label>Giá/đơn vị (₫)</label>
+          <input type="number" name="cost_per_unit" id="editCost" class="form-control" step="any">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').style.display='none'">Hủy</button>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/inventory.js"></script>
+
+<%- include('partials/footer') %>
